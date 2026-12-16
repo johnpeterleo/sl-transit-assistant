@@ -40,17 +40,17 @@ To download the initial RAG documents, run from the project root:
 python3 data/download.py
 ```
 
-This uses Python's standard library and downloads the Swedish and English travel
+This downloads the Swedish and English travel
 conditions PDFs linked from [SL's official conditions page](https://sl.se/kundservice/villkor/sls-allmanna-villkor).
-The source list is in `data/sources.json`. Downloads are saved in `data/raw/`,
-along with `metadata.json` containing source URLs, languages, download times and
-SHA-256 hashes. Downloaded files are ignored by Git.
+The source list is in `data/sources.json`. The PDFs are saved temporarily in
+`data/raw/` and extracted with `pypdf`. The chapter JSON files in
+`data/documents_sv/` and `data/documents_en/` include the source URLs and page
+numbers. The script removes the PDFs after a successful export.
 
 The PDF URLs are a snapshot of the links verified on 2026-12-16. Check the source
 page periodically and update `sources.json` when SL publishes new versions.
 This is only the initial conditions collection; ticket and compensation webpages
-still need to be added. Text extraction, chunking and indexing are separate steps
-and are not performed by this downloader.
+still need to be added. Chunking and indexing follow chapter export.
 
 We will use two main sources of data:
 * SL APIs: Used to retrieve real-time transport information, such as departure times, routes and traffic disruptions.
