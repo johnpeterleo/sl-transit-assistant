@@ -24,6 +24,57 @@ To download the SL official documents run this command
 python3 data/download.py
 ```      
 
+## Project structure
+
+```text
+sl-transit-assistant/
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── data/
+│   ├── README.md
+│   ├── download.py
+│   ├── sources.json
+│   ├── documents_en/                          # 13 English chapter files
+│   │   ├── 01-applicability-of-these-terms-and-conditions.json
+│   │   ├── 03-ticket-checks-and-surcharges.json
+│   │   └── ...
+│   └── documents_sv/                          # 13 Swedish chapter files
+│       ├── 01-för-vem-och-när-gäller-villkoren.json
+│       ├── 03-biljettkontroll-och-tilläggsavgift.json
+│       └── ...
+├── src/
+│   └── main.py
+├── test/
+│   └── test.py
+└── results/
+    └── .gitkeep
+```
+
+## Data format
+
+`python3 data/download.py` downloads the PDFs to `data/raw/`, exports one JSON file per chapter, and removes the downloaded PDFs after a successful export.
+
+Example chapter file (`data/documents_en/03-ticket-checks-and-surcharges.json`, shortened):
+
+```json
+{
+  "chapter": 3,
+  "title": "Ticket checks and surcharges",
+  "text": "...",
+  "pages": [15, 16, 17],
+  "source": {
+    "title": "SL general terms and conditions",
+    "language": "en",
+    "filename": "sl_conditions_en.pdf",
+    "source_page": "https://sl.se/kundservice/villkor/sls-allmanna-villkor",
+    "url": "https://assets.ctfassets.net/9t2ujbulz1j7/1UOAnmX8RPu12Vp9eZYRED/18020b27e57398139dbc42ea92c8dfe4/SL_-_General_terms_and_conditions_2026-11-23.pdf"
+  }
+}
+```
+
+The `text` field contains the full extracted chapter text for RAG. The page numbers and source URL are available for citations. The generated chapter folders are ignored by Git.
+
 ## Problem Description
 People who use public transport have to look up routes, delays, travel rules, delay compensation, etc. in the SL app or on the website. Sometimes, finding specific information on the website can take time, as there are several pages and a lot of information available. Using regular chatbots like ChatGPT may not be suitable for this purpose, as they do not have updated information in real time. To make this easier, we intend to build SL-Copilot, an AI chatbot that gives users specific answers to their questions based on information from the website. The chatbot will support prompts in both English and Swedish.
 
