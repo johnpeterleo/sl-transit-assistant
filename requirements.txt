@@ -1,0 +1,7 @@
+pypdf
+sentence-transformers
+numpy
+rank-bm25
+gradio
+httpx
+#vllm
