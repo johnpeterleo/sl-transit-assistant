@@ -24,4 +24,11 @@ Depending on the question, it will use one of two approaches:
    
 The retrieved information will then be passed to the language model to generate an answer.    
 
+## Contact 
+John Christensen - johnchristensen@outlook.com
+
+Lidya Nasser - 
+
+Nuh Saidi Buhero - 
+
 
