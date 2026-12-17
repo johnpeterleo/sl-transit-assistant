@@ -1,5 +1,6 @@
 [
   {
+    "format": "pdf",
     "title": "SL:s allmänna köp- och resevillkor",
     "language": "sv",
     "filename": "sl_conditions_sv.pdf",
@@ -7,10 +8,221 @@
     "url": "https://assets.ctfassets.net/9t2ujbulz1j7/4jtCIQ2iJA2598SsOKvG3f/ad59a6157b87d903d26edb7c6164dfe2/357eecbc-3f77-48a7-b4c1-3739bab71b45.pdf"
   },
   {
+    "format": "pdf",
     "title": "SL general terms and conditions",
     "language": "en",
     "filename": "sl_conditions_en.pdf",
     "source_page": "https://sl.se/kundservice/villkor/sls-allmanna-villkor",
     "url": "https://assets.ctfassets.net/9t2ujbulz1j7/1UOAnmX8RPu12Vp9eZYRED/18020b27e57398139dbc42ea92c8dfe4/SL_-_General_terms_and_conditions_2026-11-23.pdf"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "enkelbiljett-75-minuter.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/enkelbiljetter/enkelbiljett-75-minuter"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "30-dagarsbiljett.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/periodbiljetter/30-dagarsbiljett"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "24-timmarsbiljett.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/periodbiljetter/24-timmarsbiljett"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "72-timmarsbiljett.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/periodbiljetter/72-timmarsbiljett"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "7-dagarsbiljett.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/periodbiljetter/7-dagarsbiljett"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "90-dagarsbiljett.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/periodbiljetter/90-dagarsbiljett"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "arsbiljett.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/periodbiljetter/arsbiljett"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "manadsbiljett.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/periodbiljetter/manadsbiljett"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "30-dagarsbiljett-arlanda.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/periodbiljetter/30-dagarsbiljett-arlanda"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "enkelbiljett-arlanda.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/enkelbiljetter/enkelbiljett-arlanda"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "arlandapassage.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/arlandabiljetter/arlandapassage"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "skolbiljett-90-dagar.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/skolungdom/skolbiljett-90-dagar"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "skolbiljett-120-dagar.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/skolungdom/skolbiljett-120-dagar"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "skolbiljett-vartermin.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/skolungdom/skolbiljett-vartermin"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "skolbiljett-hosttermin.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/skolungdom/skolbiljett-hosttermin"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "fritidsbiljett-90-dagar.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/skolungdom/fritidsbiljett-90-dagar"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "fritidsbiljett-120-dagar.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/skolungdom/fritidsbiljett-120-dagar"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "fritidsbiljett-vartermin.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/skolungdom/fritidsbiljett-vartermin"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "fritidsbiljett-hosttermin.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/skolungdom/fritidsbiljett-hosttermin"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "lovbiljett.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/skolungdom/lovbiljett"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "gruppbiljetter.json",
+    "url": "https://sl.se/biljetter/sa-koper-du-biljetten/sl-kortet/vad-far-plats-pa-sl-kortet"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "alder-och-studentrabatt.json",
+    "url": "https://sl.se/biljetter/sortiment-och-regler/rabatter"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "forseningsersattning.json",
+    "url": "https://sl.se/kundservice/forseningsersattning"
+  },
+  {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "tillganglighet.json",
+    "url": "https://sl.se/reseplanering/tillganglighet"
+  },
+  {
+    "format": "webpage",
+    "language": "en",
+    "filename": "single-journey-tickets.json",
+    "url": "https://sl.se/en/fares-and-tickets/visitor-tickets/single-journey-tickets"
+  },
+  {
+    "format": "webpage",
+    "language": "en",
+    "filename": "travelcards.json",
+    "url": "https://sl.se/en/fares-and-tickets/visitor-tickets/travelcards"
+  },
+  {
+    "format": "webpage",
+    "language": "en",
+    "filename": "travel-to-and-from-arlanda-airport.json",
+    "url": "https://sl.se/en/fares-and-tickets/visitor-tickets/travel-to-and-from-arlanda-airport"
+  },
+  {
+    "format": "webpage",
+    "language": "en",
+    "filename": "smart-phone-ticket-app.json",
+    "url": "https://sl.se/en/fares-and-tickets/smart-phone-ticket-app"
+  },
+  {
+    "format": "webpage",
+    "language": "en",
+    "filename": "how-to-pay-as-you-go.json",
+    "url": "https://sl.se/en/fares-and-tickets/contactless-pay-as-you-go/how-to-pay-as-you-go"
+  },
+  {
+    "format": "webpage",
+    "language": "en",
+    "filename": "travelling-with-children.json",
+    "url": "https://sl.se/en/fares-and-tickets/travelling-with-children"
+  },
+  {
+    "format": "webpage",
+    "language": "en",
+    "filename": "tickets-for-students.json",
+    "url": "https://sl.se/en/fares-and-tickets/tickets-for-students"
+  },
+  {
+    "format": "webpage",
+    "language": "en",
+    "filename": "tickets-for-senior-citizens.json",
+    "url": "https://sl.se/en/fares-and-tickets/tickets-for-senior-citizens"
+  },
+  {
+    "format": "webpage",
+    "language": "en",
+    "filename": "refund-for-delays-and-disruptions.json",
+    "url": "https://sl.se/en/help-and-contact/refund-for-delays-and-disruptions"
+  },
+  {
+    "format": "webpage",
+    "language": "en",
+    "filename": "transport-accessibility.json",
+    "url": "https://sl.se/en/getting-around/transport-accessibility"
+  },
+  {
+    "format": "webpage",
+    "language": "en",
+    "filename": "school-holiday-ticket-2026.json",
+    "url": "https://sl.se/artikel/school-holiday-ticket-2026"
   }
 ]

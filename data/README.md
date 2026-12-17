@@ -1,22 +1,23 @@
-# Download documents
-To download the SL official documents run this command
-```
+# SL data
+
+From the repository root, activate the virtual environment and run:
+
+```bash
 python3 data/download.py
-```      
+```
 
-These are Swedish and English versions of SL's general purchase and travel conditions. They cover:       
-* Buying tickets, ticket validity and passenger responsibilities.
-* Rules for travelling with SL.
-* Refunds and compensation when journeys are disrupted.
-* SL's and passengers' rights and obligations.
-     
-They're useful RAG sources for questions about travel rules and conditions, rather than live departures or delays.     
+The downloader reads [sources.json](sources.json), splits the Swedish and English conditions PDFs into chapters with `pypdf`, and extracts article text from the listed SL webpages. It holds PDFs in `raw/` and removes them after a successful export. Generated files are ignored by Git.
 
+## Sources and refreshes
 
-## How it works 
-data/download.py runs three steps when you call python3 data/download.py:
-1. Download the PDFs. `download_documents()` reads `data/sources.json` for the URLs and filenames. It checks that each response starts with `%PDF-`, saves the files in `data/raw/`, and passes the source list to the exporter.
-2. Export the chapters. export_documents() calls extract_chapters() for each PDF. It reads the table of contents, finds each chapter heading on its listed page, and takes the text up to the next chapter heading. Each chapter becomes a JSON file in data/documents_sv/ or data/documents_en/, with its title, text, page numbers, and source details.
-3. Clean up. Once all chapter files are written, `main()` deletes the downloaded PDFs. It removes `data/raw/` if it’s empty. If extraction fails, the raw files stay available for debugging.
+[sources.json](sources.json) lists every URL fetched, including the official conditions, standard passes, school and leisure tickets, Arlanda tickets, discounts, compensation, and accessibility. The fare collection is scoped to SL passenger tickets. Combined UL/SL fares, separate Waxholmsbolaget fares, and institutional purchases are outside the collection.
 
-For example, the Swedish ticket chapter becomes data/documents_sv/02-trafikutbud-biljetter-och-priser.json. That file is ready to feed into the next RAG step, where you can split long chapters into smaller chunks and index them.  
+To add a source, set its `format` (`pdf` or `webpage`), `language`, `filename`, and `url` in the source list. Rerun the same command to refresh the webpages. Update the PDF URLs when SL publishes new editions. Check validity dates for school and holiday tickets, since a recent download can still describe a past term.
+
+## Using the JSON
+
+**Index either `documents_sv/` or `documents_en/` once.** Each folder contains the same bilingual collection, including Swedish originals where SL's English pages give fewer details.
+
+Index `title` and `text`, and retain `source.url` and `source.language` for citations and language preference. PDF records include `chapter` and `pages`. Web records include `retrieved_at` in UTC. Ticket prices appear in the article text.
+
+See [the live API reference](../src/README.md) for departures, routes, and disruptions.

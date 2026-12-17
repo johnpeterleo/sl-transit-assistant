@@ -1,8 +1,10 @@
-"""Download official SL PDFs and export their chapters for RAG."""
+"""Download official SL PDFs and webpages and export them as JSON for RAG."""
 
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from pypdf import PdfReader
 
@@ -10,6 +12,7 @@ from pypdf import PdfReader
 DATA_DIR = Path(__file__).resolve().parent
 SOURCES_FILE = DATA_DIR / "sources.json"
 OUTPUT_DIR = DATA_DIR / "raw"
+DOCUMENT_LANGUAGES = ("sv", "en")
 CONTENTS_ENTRY = re.compile(
     r"^[ \t]*(\d+)[ \t]+([^\n]+?)[ \t]*\.{3,}[ \t]*(\d+)[ \t]*$", re.MULTILINE
 )
@@ -21,20 +24,24 @@ PAGE_FOOTER = {
     "sv": re.compile(r"\d{4}-\d{4}-\d{4}, v\. \d+"),
     "en": re.compile(r"\d+ \(\d+\)"),
 }
+SL_PAGE_PAYLOAD = re.compile(
+    r"<script[^>]*>\s*self\.__next_f\.push\((.*?)\)</script>", re.DOTALL
+)
+SL_ARTICLE = re.compile(r'"type"\s*:\s*"article"\s*,\s*"article"\s*:\s*')
 
 
-def download_documents():
-    #convert sources.json to a python object
-    sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
+def download_bytes(url):
+    request = Request(url, headers={"User-Agent": "SL-Transit-Assistant/0.1"})
+    with urlopen(request, timeout=60) as response:
+        return response.read()
+
+
+def download_pdfs(sources):
     if not sources:
-        raise ValueError("The source list contains no PDFs")
+        return
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    #download each source and save it to the output directory
     for source in sources:
-        request = Request(source["url"], headers={"User-Agent": "SL-Transit-Assistant/0.1"})
-        with urlopen(request, timeout=60) as response:
-            content = response.read()
+        content = download_bytes(source["url"])
 
         # A failed download can return an HTML error page instead of a PDF.
         if not content.startswith(b"%PDF-"):
@@ -47,8 +54,6 @@ def download_documents():
         temporary.replace(destination)
 
         print(f"Saved {destination.name} ({len(content):,} bytes)")
-
-    return sources
 
 
 def read_table_of_contents(reader, pdf_path):
@@ -148,32 +153,142 @@ def extract_chapters(source):
         yield output_folder / filename, chapter
 
 
-def export_documents(sources):
-    # Check that every PDF can be split before writing any chapter files.
-    chapters_to_write = []
+def collect_pdf_chapters(sources):
+    download_pdfs(sources)
+
+    chapters = []
     for source in sources:
-        for path, chapter in extract_chapters(source):
-            chapters_to_write.append((path, chapter))
-
-    for path, chapter in chapters_to_write:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_suffix(".json.tmp")
-        temporary.write_text(
-            json.dumps(chapter, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
-        temporary.replace(path)
-    print(f"Exported {len(chapters_to_write)} chapters to data/documents_sv and data/documents_en")
+        chapters.extend(extract_chapters(source))
+    return chapters
 
 
-def main():
-    sources = download_documents()
-    export_documents(sources)
+def read_sl_article(html, url):
+    """Read the article data that SL embeds in the downloaded HTML."""
+    data_chunks = []
+    for payload in SL_PAGE_PAYLOAD.findall(html):
+        message = json.loads(payload)
+        if message[0] == 1 and len(message) > 1:
+            data_chunks.append(message[1])
 
+    page_data = "".join(data_chunks)
+    slug = urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
+    decoder = json.JSONDecoder()
+    for match in SL_ARTICLE.finditer(page_data):
+        article, _ = decoder.raw_decode(page_data, match.end())
+        if article.get("slug") == slug and article.get("content"):
+            return article
+    raise ValueError(f"Could not find the SL article in {url}")
+
+
+def article_text(node):
+    """Extract text from article blocks, including the boxes that hold fares."""
+    node_type = node["nodeType"]
+    if node_type == "text":
+        return node["value"]
+    if node_type == "embedded-entry-block":
+        fields = node["data"].get("target", {}).get("fields", {})
+        if fields.get("content"):
+            return article_text(fields["content"])
+        return fields.get("linkText", "")
+
+    children = [article_text(child) for child in node.get("content", [])]
+    if node_type == "paragraph" or node_type.startswith("heading-"):
+        return "".join(children).strip()
+    if node_type == "list-item":
+        return "- " + "\n".join(children)
+    if node_type == "unordered-list" or node_type == "ordered-list":
+        return "\n".join(children)
+    if node_type in {"document", "blockquote"}:
+        return "\n\n".join(child for child in children if child)
+    return "".join(children)
+
+
+def extract_webpage(source):
+    url = source["url"]
+    html = download_bytes(url).decode("utf-8")
+    article = read_sl_article(html, url)
+    body = article_text(article["content"]).strip()
+    if not body:
+        raise ValueError(f"Could not extract article text from {url}")
+
+    title = article["title"]
+    heading = article.get("heading")
+    preamble = article.get("preamble")
+    paragraphs = [part for part in (heading, preamble, body) if part and part != "$undefined"]
+    if paragraphs and paragraphs[0] == title:
+        paragraphs.pop(0)
+
+    path = DATA_DIR / f"documents_{source['language']}" / source["filename"]
+    return path, {
+        "title": title,
+        "text": "\n\n".join(paragraphs),
+        "source": source,
+        "retrieved_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def collect_webpages(sources):
+    webpages = []
     for source in sources:
+        webpages.append(extract_webpage(source))
+    return webpages
+
+
+def export_documents(documents):
+    documents_by_filename = {}
+    for path, document in documents:
+        if path.name in documents_by_filename:
+            raise ValueError(f"Two sources produce the same filename: {path.name}")
+        documents_by_filename[path.name] = document
+
+    # Both folders get the full collection. Each record keeps its source language.
+    for language in DOCUMENT_LANGUAGES:
+        folder = DATA_DIR / f"documents_{language}"
+        folder.mkdir(parents=True, exist_ok=True)
+        for filename, document in documents_by_filename.items():
+            path = folder / filename
+            temporary = path.with_suffix(".json.tmp")
+            temporary.write_text(
+                json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            temporary.replace(path)
+        print(f"Exported {len(documents_by_filename)} documents to data/{folder.name}")
+
+
+def read_sources():
+    sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
+    if not sources:
+        raise ValueError("sources.json must list PDF or webpage sources")
+
+    pdf_sources = []
+    webpage_sources = []
+    for source in sources:
+        source_format = source["format"]
+        if source_format == "pdf":
+            pdf_sources.append(source)
+        elif source_format == "webpage":
+            webpage_sources.append(source)
+        else:
+            raise ValueError(f"Unsupported source format: {source_format!r}")
+    return pdf_sources, webpage_sources
+
+
+def remove_downloaded_pdfs(pdf_sources):
+    if not pdf_sources:
+        return
+    for source in pdf_sources:
         (OUTPUT_DIR / source["filename"]).unlink()
     if not any(OUTPUT_DIR.iterdir()):
         OUTPUT_DIR.rmdir()
     print("Removed raw downloads")
+
+
+def main():
+    pdf_sources, webpage_sources = read_sources()
+    pdf_chapters = collect_pdf_chapters(pdf_sources)
+    webpages = collect_webpages(webpage_sources)
+    export_documents(pdf_chapters + webpages)
+    remove_downloaded_pdfs(pdf_sources)
 
 
 if __name__ == "__main__":
