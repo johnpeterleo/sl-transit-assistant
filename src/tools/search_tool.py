@@ -1,0 +1,73 @@
+"""The search_sl_info tool: SL rules and prices for the LLM to cite."""
+
+import logging
+import threading
+
+from src.retrieval.index import HybridIndex, SearchHit
+from src.types import Source, ToolResult
+
+TOP_K = 5
+MAX_CHARS = 6000  # keeps the answer prompt small enough for a small LLM
+
+logger = logging.getLogger(__name__)
+
+_index: HybridIndex | None = None
+# The app can run several requests at once; only one of them should build the index.
+_lock = threading.Lock()
+
+
+def get_index() -> HybridIndex:
+    global _index
+    with _lock:
+        if _index is None:
+            _index = HybridIndex.from_folder()
+        return _index
+
+
+def set_index(index: HybridIndex | None) -> None:
+    """Replace the index (tests, app warm-up). None rebuilds it on the next search."""
+    global _index
+    with _lock:
+        _index = index
+
+
+def search_sl_info(query: str) -> ToolResult:
+    """Return the best matching document chunks, labelled [S1], [S2], ... Never raises."""
+    if not isinstance(query, str) or not query.strip():
+        return ToolResult(
+            text="The search query is empty. Call search_sl_info with the words to search for.",
+            error=True,
+        )
+    try:
+        hits = get_index().search(query, k=TOP_K)
+        if not hits:
+            return ToolResult(
+                text="No documents matched. Try other words for the search query.", error=True
+            )
+        return format_hits(hits)
+    except Exception as error:  # the caller relies on getting a ToolResult back
+        logger.exception("search_sl_info failed for query %r", query)
+        return ToolResult(text=f"The document search failed: {error}", error=True)
+
+
+def source_title(hit: SearchHit) -> str:
+    pages = hit.chunk.pages
+    if not pages:
+        return hit.chunk.title
+    # Only PDF chapters have pages; these are the pages of the whole chapter.
+    span = f"p. {pages[0]}" if len(pages) == 1 else f"pp. {pages[0]}–{pages[-1]}"
+    return f"{hit.chunk.title} ({span})"
+
+
+def format_hits(hits: list[SearchHit]) -> ToolResult:
+    blocks, sources, length = [], [], 0
+    for number, hit in enumerate(hits, start=1):
+        label, title = f"S{number}", source_title(hit)
+        block = f"[{label}] {title} — {hit.chunk.url}\n{hit.chunk.text}"
+        added = len(block) + (2 if blocks else 0)  # 2 for the blank line between blocks
+        if blocks and length + added > MAX_CHARS:
+            break  # drop this block and everything ranked below it
+        blocks.append(block[:MAX_CHARS])  # only the first block can still be too long
+        sources.append(Source(label=label, title=title, url=hit.chunk.url))
+        length += added
+    return ToolResult(text="\n\n".join(blocks), sources=sources)
