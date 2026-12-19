@@ -50,9 +50,13 @@ def chunk_documents(
     docs: list[dict], max_tokens: int = 400, overlap_paragraphs: int = 1
 ) -> list[Chunk]:
     """Pack whole paragraphs into chunks, repeating the last ones in the next chunk."""
+    # With paragraphs this small, the repeated ones plus the next one always fit,
+    # so every chunk can overlap without passing max_tokens.
+    paragraph_limit = max_tokens // (max(overlap_paragraphs, 0) + 1)
     chunks = []
     for doc in docs:
-        bodies = pack_paragraphs(split_paragraphs(doc, max_tokens), max_tokens, overlap_paragraphs)
+        paragraphs = split_paragraphs(doc, paragraph_limit)
+        bodies = pack_paragraphs(paragraphs, max_tokens, overlap_paragraphs)
         for number, body in enumerate(bodies):
             chunks.append(Chunk(
                 id=f"{doc['doc_id']}#{number}",
@@ -122,10 +126,6 @@ def pack_paragraphs(paragraphs: list[str], max_tokens: int, overlap: int) -> lis
         if current and estimate_tokens(" ".join(current + [paragraph])) > max_tokens:
             bodies.append("\n\n".join(current))
             current = current[-overlap:] if overlap > 0 else []
-            # The size limit wins over the overlap, so two large paragraphs
-            # never end up in the same oversized chunk.
-            while current and estimate_tokens(" ".join(current + [paragraph])) > max_tokens:
-                current.pop(0)
         current.append(paragraph)
     if current:
         bodies.append("\n\n".join(current))
