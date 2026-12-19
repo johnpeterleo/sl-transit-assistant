@@ -8,6 +8,11 @@ from src.types import Source, ToolResult
 
 TOP_K = 5
 MAX_CHARS = 9000  # about 2,500 tokens, still small enough for the answer prompt
+# The answer step may repeat this to the user, so it carries no setup details.
+UNAVAILABLE = (
+    "Document search is unavailable right now. Answer without SL documents and say "
+    "that the information could not be checked."
+)
 
 logger = logging.getLogger(__name__)
 
@@ -45,9 +50,9 @@ def search_sl_info(query: str) -> ToolResult:
                 text="No documents matched. Try other words for the search query.", error=True
             )
         return format_hits(hits)
-    except Exception as error:  # the caller relies on getting a ToolResult back
+    except Exception:  # the caller relies on getting a ToolResult back
         logger.exception("search_sl_info failed for query %r", query)
-        return ToolResult(text=f"The document search failed: {error}", error=True)
+        return ToolResult(text=UNAVAILABLE, error=True)
 
 
 def source_title(hit: SearchHit) -> str:

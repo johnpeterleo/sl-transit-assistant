@@ -3,7 +3,7 @@ import pytest
 from conftest import fake_encode
 from src.retrieval.index import HybridIndex
 from src.tools import search_tool
-from src.tools.search_tool import MAX_CHARS, search_sl_info, set_index
+from src.tools.search_tool import MAX_CHARS, UNAVAILABLE, search_sl_info, set_index
 from src.types import Chunk
 
 
@@ -52,14 +52,17 @@ def test_missing_documents_is_an_error_not_an_exception(monkeypatch, tmp_path):
     monkeypatch.setenv("DOCUMENTS_DIR", str(tmp_path / "nope"))
     set_index(None)
     result = search_sl_info("pris")
-    assert result.error and "download.py" in result.text
+    assert result.error and result.text == UNAVAILABLE
+    assert str(tmp_path) not in result.text and "download.py" not in result.text
 
 
 def test_model_failure_is_an_error_not_an_exception(monkeypatch):
     def broken(texts):
-        raise OSError("model could not be loaded")
+        raise OSError("model could not be loaded from /home/dev/models")
 
     use_chunks(["ticket"])
     search_tool.get_index().encode = broken
     result = search_sl_info("ticket")
-    assert result.error and "model could not be loaded" in result.text
+    assert result.error and result.text == UNAVAILABLE
+    assert "model could not be loaded" not in result.text
+    assert "/home/dev" not in result.text and "download.py" not in result.text
