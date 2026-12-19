@@ -1,0 +1,11 @@
+{
+  "title": "Enkelbiljett",
+  "text": "En enkelbiljett gäller i 75 minuter.\n\n- Vuxen: 43 kronor\n- Rabatterat pris: 26 kronor",
+  "source": {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "enkelbiljett.json",
+    "url": "https://sl.se/enkelbiljett"
+  },
+  "retrieved_at": "2026-12-19T00:00:00+00:00"
+}

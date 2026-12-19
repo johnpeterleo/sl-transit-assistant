@@ -1,0 +1,11 @@
+{
+  "title": "Tickets for students",
+  "text": "Students with a valid student ID travel at the discounted fare.",
+  "source": {
+    "format": "webpage",
+    "language": "en",
+    "filename": "tickets-for-students.json",
+    "url": "https://sl.se/tickets-for-students"
+  },
+  "retrieved_at": "2026-12-19T00:00:00+00:00"
+}
