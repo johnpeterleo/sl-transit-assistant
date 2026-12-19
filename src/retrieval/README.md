@@ -11,6 +11,7 @@ Hybrid search over the SL documents in `data/documents_sv/`, used by the [search
 | `HybridIndex.from_folder()` | Builds the index and caches the embeddings in `data/index/`. |
 | `HybridIndex.search(query, k=5, method="rrf")` | Ranked `SearchHit`s. `method` is `bm25`, `dense` or `rrf`. |
 | `search_sl_info(query)` | Returns a `ToolResult` with `[S1]`-labelled chunks and their sources. Never raises. |
+| `warm_up()` | Builds the index and loads the model, and returns whether search is ready. The app should call it at startup. A failed build is not retried for 60 seconds. |
 
 ```python
 from src.tools.search_tool import search_sl_info

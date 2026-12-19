@@ -2,11 +2,13 @@
 
 import logging
 import threading
+import time
 
 from src.retrieval.index import HybridIndex, SearchHit
 from src.types import Source, ToolResult
 
 TOP_K = 5
+RETRY_AFTER_SECONDS = 60  # a failed build is slow, so don't repeat it on every request
 MAX_CHARS = 9000  # about 2,500 tokens, still small enough for the answer prompt
 # The answer step may repeat this to the user, so it carries no setup details.
 UNAVAILABLE = (
@@ -17,23 +19,51 @@ UNAVAILABLE = (
 logger = logging.getLogger(__name__)
 
 _index: HybridIndex | None = None
+_failure: tuple[float, Exception] | None = None  # when the last build failed, and why
 # The app can run several requests at once; only one of them should build the index.
 _lock = threading.Lock()
 
 
 def get_index() -> HybridIndex:
-    global _index
+    global _index, _failure
     with _lock:
         if _index is None:
-            _index = HybridIndex.from_folder()
+            if _failure and time.monotonic() - _failure[0] < RETRY_AFTER_SECONDS:
+                raise RuntimeError("The index failed to build recently") from _failure[1]
+            try:
+                _index = build_index()
+            except Exception as error:
+                # Timed from the end of the attempt, which can itself take long.
+                _failure = (time.monotonic(), error)
+                raise
+            _failure = None
         return _index
+
+
+def build_index() -> HybridIndex:
+    index = HybridIndex.from_folder()
+    # With cached embeddings the model isn't loaded yet. Load it now, so that a
+    # broken model counts as a failed build and the first search isn't slow.
+    index.search("warm up", k=1, method="dense")
+    return index
 
 
 def set_index(index: HybridIndex | None) -> None:
     """Replace the index (tests, app warm-up). None rebuilds it on the next search."""
-    global _index
+    global _index, _failure
     with _lock:
-        _index = index
+        _index, _failure = index, None
+
+
+def warm_up() -> bool:
+    """Build the index now, for app startup. Returns whether it is ready. Never raises."""
+    try:
+        get_index()
+    except Exception:
+        logger.exception("Document search is not ready")
+        return False
+    logger.info("Document search is ready")
+    return True
 
 
 def search_sl_info(query: str) -> ToolResult:

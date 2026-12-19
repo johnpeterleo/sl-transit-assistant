@@ -3,7 +3,7 @@ import pytest
 from conftest import fake_encode
 from src.retrieval.index import HybridIndex
 from src.tools import search_tool
-from src.tools.search_tool import MAX_CHARS, UNAVAILABLE, search_sl_info, set_index
+from src.tools.search_tool import MAX_CHARS, UNAVAILABLE, search_sl_info, set_index, warm_up
 from src.types import Chunk
 
 
@@ -66,3 +66,50 @@ def test_model_failure_is_an_error_not_an_exception(monkeypatch):
     assert result.error and result.text == UNAVAILABLE
     assert "model could not be loaded" not in result.text
     assert "/home/dev" not in result.text and "download.py" not in result.text
+
+
+@pytest.fixture
+def builds(monkeypatch):
+    """Count index builds. They fail until "index" is set."""
+    state = {"count": 0, "index": None}
+
+    def from_folder():
+        state["count"] += 1
+        if state["index"] is None:
+            raise OSError("no model")
+        return state["index"]
+
+    set_index(None)
+    monkeypatch.setattr(HybridIndex, "from_folder", from_folder)
+    return state
+
+
+def test_failed_build_is_not_repeated_within_a_minute(builds, monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(search_tool.time, "monotonic", lambda: now[0])
+
+    assert search_sl_info("ticket").error
+    now[0] += 59
+    assert search_sl_info("ticket").error
+    assert builds["count"] == 1
+
+    now[0] += 2
+    assert search_sl_info("ticket").error
+    assert builds["count"] == 2
+
+
+def test_set_index_clears_the_failure(builds):
+    assert search_sl_info("ticket").error
+    set_index(None)
+    assert search_sl_info("ticket").error
+    assert builds["count"] == 2
+
+
+def test_warm_up_reports_failure_and_success(fixture_index, builds):
+    # fixture_index comes first: it must be built before "builds" replaces from_folder.
+    assert warm_up() is False
+
+    set_index(None)
+    builds["index"] = fixture_index
+    assert warm_up() is True
+    assert builds["count"] == 2
