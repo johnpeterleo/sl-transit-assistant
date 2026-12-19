@@ -29,7 +29,12 @@ python3 -m pytest                 # offline, no model needed
 python3 eval/eval_retrieval.py    # real model and documents
 ```
 
-The evaluation compares the three methods on [eval/questions.jsonl](../../eval/questions.jsonl) and writes [results/retrieval_summary.md](../../results/retrieval_summary.md). `expected_source` counts in the strict scores. The lenient scores also count the documents in `also_in`.
+The evaluation compares the three methods on [eval/questions.jsonl](../../eval/questions.jsonl) and writes [results/retrieval_summary.md](../../results/retrieval_summary.md), with one row per question, query type and method in `results/retrieval.csv`.
+
+- **Query types:** each method runs once with the full `question` and once with `search_query`, a short keyword query like the one the app sends.
+- **Scoring:** strict scores count only `expected_source`. Lenient scores also count the documents in `also_in`.
+- **Measures:** hit@1, hit@3, hit@5 and MRR over the top 10 chunks, and how many blocks `search_sl_info` delivers.
+- **Precision:** the set is small, so one question is worth a few percentage points and small differences are not meaningful.
 
 ## Known limitations
 
