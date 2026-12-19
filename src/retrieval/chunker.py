@@ -65,7 +65,7 @@ def chunk_documents(
                 text=f"{doc['title']}\n\n{body}",
                 url=doc["url"],
                 language=doc["language"],
-                pages=doc["pages"],
+                pages=list(doc["pages"]),
             ))
     return chunks
 

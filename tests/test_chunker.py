@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from conftest import FIXTURES
+from helpers import FIXTURES
 from src.retrieval.chunker import chunk_documents, estimate_tokens, load_documents
 
 

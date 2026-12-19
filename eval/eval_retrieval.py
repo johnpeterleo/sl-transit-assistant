@@ -86,6 +86,8 @@ def table(rows, suffix):
 def main():
     index = HybridIndex.from_folder()
     questions = load_questions()
+    if not questions:
+        sys.exit(f"No question in {QUESTIONS_FILE} has an expected_source, so there is nothing to evaluate.")
     rows = evaluate(index, questions)
     blocks = delivered_blocks(index, questions)
 

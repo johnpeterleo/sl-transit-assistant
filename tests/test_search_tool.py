@@ -1,6 +1,6 @@
 import pytest
 
-from conftest import fake_encode
+from helpers import fake_encode
 from src.retrieval.index import HybridIndex
 from src.tools import search_tool
 from src.tools.search_tool import MAX_CHARS, UNAVAILABLE, search_sl_info, set_index, warm_up

@@ -2,7 +2,7 @@ import shutil
 
 import pytest
 
-from conftest import FIXTURES, fake_encode
+from helpers import FIXTURES, fake_encode
 from src.retrieval.index import HybridIndex, bm25_ranking, rrf, tokenize
 
 
