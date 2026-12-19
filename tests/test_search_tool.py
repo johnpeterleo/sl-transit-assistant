@@ -32,11 +32,11 @@ def test_cap_drops_lowest_ranked_blocks():
     use_chunks(["ticket " * 400 for _ in range(5)])  # about 2,800 characters each
     result = search_sl_info("ticket")
     assert len(result.text) <= MAX_CHARS
-    assert [s.label for s in result.sources] == ["S1", "S2"]
+    assert [s.label for s in result.sources] == ["S1", "S2", "S3"]
 
 
 def test_single_oversized_block_is_truncated():
-    use_chunks(["ticket " * 2000])
+    use_chunks(["ticket " * 2000])  # about 14,000 characters
     result = search_sl_info("ticket")
     assert len(result.text) == MAX_CHARS
     assert [s.label for s in result.sources] == ["S1"]

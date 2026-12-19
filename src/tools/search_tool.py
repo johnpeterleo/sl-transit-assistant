@@ -7,7 +7,7 @@ from src.retrieval.index import HybridIndex, SearchHit
 from src.types import Source, ToolResult
 
 TOP_K = 5
-MAX_CHARS = 6000  # keeps the answer prompt small enough for a small LLM
+MAX_CHARS = 9000  # about 2,500 tokens, still small enough for the answer prompt
 
 logger = logging.getLogger(__name__)
 

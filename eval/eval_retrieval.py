@@ -5,6 +5,7 @@ Run from the repo root: python3 eval/eval_retrieval.py
 
 import csv
 import json
+import statistics
 import sys
 from datetime import date
 from pathlib import Path
@@ -13,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))  # so that src can be imported when run as a script
 
 from src.retrieval.index import METHODS, HybridIndex, read_settings  # noqa: E402
+from src.tools.search_tool import MAX_CHARS, TOP_K as TOOL_TOP_K, format_hits  # noqa: E402
 
 QUESTIONS_FILE = ROOT / "eval" / "questions.jsonl"
 RESULTS_DIR = ROOT / "results"
@@ -48,16 +50,25 @@ def evaluate(index, questions):
                 rank = first_rank(doc_ids, accepted[scoring])
                 row[f"rank{suffix}"] = rank
                 row[f"hit1{suffix}"] = int(rank == 1)
+                row[f"hit3{suffix}"] = int(rank is not None and rank <= 3)
                 row[f"hit5{suffix}"] = int(rank is not None and rank <= 5)
                 row[f"rr{suffix}"] = round(1 / rank, 4) if rank else 0.0
             rows.append(row)
     return rows
 
 
+def delivered_blocks(index, questions):
+    """How many of the tool's results fit within its character cap, per question."""
+    return [
+        len(format_hits(index.search(question["question"], k=TOOL_TOP_K)).sources)
+        for question in questions
+    ]
+
+
 def table(rows, suffix):
     lines = [
-        "| Language | Method | Questions | hit@1 | hit@5 | MRR |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Language | Method | Questions | hit@1 | hit@3 | hit@5 | MRR |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for language in ("all", "en", "sv"):
         for method in METHODS:
@@ -66,7 +77,7 @@ def table(rows, suffix):
             if not selected:
                 continue
             means = [sum(row[key + suffix] for row in selected) / len(selected)
-                     for key in ("hit1", "hit5", "rr")]
+                     for key in ("hit1", "hit3", "hit5", "rr")]
             values = " | ".join(f"{mean:.2f}" for mean in means)
             lines.append(f"| {language} | {method} | {len(selected)} | {values} |")
     return "\n".join(lines)
@@ -74,7 +85,9 @@ def table(rows, suffix):
 
 def main():
     index = HybridIndex.from_folder()
-    rows = evaluate(index, load_questions())
+    questions = load_questions()
+    rows = evaluate(index, questions)
+    blocks = delivered_blocks(index, questions)
 
     RESULTS_DIR.mkdir(exist_ok=True)
     with (RESULTS_DIR / "retrieval.csv").open("w", encoding="utf-8", newline="") as file:
@@ -89,6 +102,8 @@ def main():
         f"- Model: {read_settings().embedding_model}",
         f"- Chunks: {len(index.chunks)}",
         f"- Top {TOP_K} chunks retrieved per question",
+        f"- Blocks search_sl_info delivers within {MAX_CHARS} characters (of {TOOL_TOP_K}): "
+        f"median {statistics.median(blocks):g}, maximum {max(blocks)}",
         "",
         "The questions are drafts that still need review by a team member.",
         "",

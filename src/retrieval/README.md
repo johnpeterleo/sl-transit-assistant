@@ -34,7 +34,7 @@ The evaluation compares the three methods on [eval/questions.jsonl](../../eval/q
 
 - English questions often miss pages that exist only in Swedish, such as the school tickets.
 - BM25 has no stemming, so a Swedish compound (“förseningsersättning”) doesn't match its parts.
-- The tool stops at about 6,000 characters, which usually fits 3 or 4 of the 5 chunks.
+- The tool stops at 9,000 characters. On the evaluation questions that usually fits all 5 chunks, but sometimes only 4.
 - PDF results show the page range of the whole chapter, not of the chunk.
 - Token counts are estimated at 1.3 per word, but Swedish is closer to 1.6. Two chunks are slightly over the model's 512-token limit, so their last words are not embedded.
 
