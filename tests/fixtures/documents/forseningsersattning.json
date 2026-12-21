@@ -1,0 +1,11 @@
+{
+  "title": "Förseningsersättning",
+  "text": "Du kan få ersättning om resan blir mer än 20 minuter försenad.\n\nAnsök om ersättning inom tre månader.",
+  "source": {
+    "format": "webpage",
+    "language": "sv",
+    "filename": "forseningsersattning.json",
+    "url": "https://sl.se/forseningsersattning"
+  },
+  "retrieved_at": "2026-12-19T00:00:00+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "chapter": 1,
+  "title": "Bagage och djur",
+  "text": "Du får ta med hund och bagage om det finns plats. Hundar ska vara kopp-\nlade på SL-\ntrafiken.",
+  "pages": [
+    4
+  ],
+  "source": {
+    "format": "pdf",
+    "title": "Villkor",
+    "language": "sv",
+    "filename": "villkor.pdf",
+    "source_page": "https://sl.se/villkor",
+    "url": "https://example.com/villkor.pdf"
+  }
+}
