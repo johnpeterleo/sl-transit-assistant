@@ -1,9 +1,3 @@
-"""Call a vLLM server that speaks the OpenAI chat API.
-
-vLLM itself runs on Linux with an NVIDIA GPU. This client only needs the
-server URL, so the Gradio app can stay on any machine.
-"""
-
 import os
 from threading import Lock
 from time import monotonic
@@ -19,7 +13,7 @@ _down_until = 0.0
 
 
 class LLMError(RuntimeError):
-    """The language model could not return a routing decision."""
+    """The language model could not return a completion."""
 
     def __init__(self, message, *, unreachable=False, status=None):
         super().__init__(message)
@@ -87,12 +81,11 @@ def probe_message():
             _mark_unreachable()
         return (
             f"Language model is not reachable ({error}). "
-            "Straightforward questions still use the live SL APIs. "
             f"Start vLLM, then set SL_LLM_BASE_URL (now {api_base()}) "
             f"and SL_LLM_MODEL (now {model_name()})."
         )
     available = ", ".join(models) if models else "no models reported"
-    return f"Language model is reachable at {api_base()} ({available}). Routing with {model_name()}."
+    return f"Language model is reachable at {api_base()} ({available}). Using {model_name()}."
 
 
 def _message_text(content):
@@ -109,12 +102,12 @@ def _message_text(content):
     return ""
 
 
-def _send(messages, *, json_mode):
+def _send(messages, *, json_mode=False, max_tokens=700):
     payload = {
         "model": model_name(),
         "messages": messages,
         "temperature": 0,
-        "max_tokens": 300,
+        "max_tokens": max_tokens,
     }
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
@@ -145,17 +138,17 @@ def _send(messages, *, json_mode):
     message = choices[0].get("message") if isinstance(choices[0], dict) else None
     text = _message_text(message.get("content") if isinstance(message, dict) else None).strip()
     if not text:
-        raise LLMError("Language model returned an empty routing decision")
+        raise LLMError("Language model returned an empty response")
     return text
 
 
-def complete(messages):
+def complete(messages, *, json_mode=False, max_tokens=700):
     """Ask the model for one completion. Connection failures are cached briefly."""
     if _unreachable_now():
         raise LLMError("Language model is not reachable.", unreachable=True)
     try:
-        return _send(messages, json_mode=True)
+        return _send(messages, json_mode=json_mode, max_tokens=max_tokens)
     except LLMError as error:
-        if error.status == 400:
-            return _send(messages, json_mode=False)
+        if json_mode and error.status == 400:
+            return _send(messages, json_mode=False, max_tokens=max_tokens)
         raise
